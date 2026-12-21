@@ -1,0 +1,34 @@
+
+{
+  "Records": [
+    {
+      "eventTime": "2026-12-21T10:30:00Z",
+      "eventName": "ConsoleLogin",
+      "sourceIPAddress": "192.0.2.10",
+      "awsRegion": "ap-south-1",
+      "userIdentity": {
+        "userName": "test-user-1"
+      }
+    },
+    {
+      "eventTime": "2026-12-21T10:35:00Z",
+      "eventName": "ConsoleLogin",
+      "sourceIPAddress": "198.51.100.20",
+      "awsRegion": "ap-south-1",
+      "userIdentity": {
+        "userName": "test-user-2"
+      },
+      "errorCode": "FailedAuthentication",
+      "errorMessage": "Authentication failed"
+    },
+    {
+      "eventTime": "2026-12-21T10:40:00Z",
+      "eventName": "CreateAccessKey",
+      "sourceIPAddress": "192.0.2.15",
+      "awsRegion": "ap-south-1",
+      "userIdentity": {
+        "userName": "test-user-1"
+      }
+    }
+  ]
+}

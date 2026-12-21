@@ -1,0 +1,4 @@
+timestamp,username,event_name,source_ip,region,error_code,status
+2026-12-21T10:30:00Z,test-user-1,ConsoleLogin,192.0.2.10,ap-south-1,,SUCCESS
+2026-12-21T10:35:00Z,test-user-2,ConsoleLogin,198.51.100.20,ap-south-1,FailedAuthentication,FAILED
+2026-12-21T10:40:00Z,test-user-1,CreateAccessKey,192.0.2.15,ap-south-1,,SUCCESS
