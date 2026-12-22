@@ -56,6 +56,70 @@ class TestSecurityAnalyzer(unittest.TestCase):
 
         self.assertEqual(len(alerts), 0)
 
+
+    def test_unusual_geographic_activity(self):
+
+        regions = [
+            "ap-south-1",
+            "us-east-1",
+            "eu-west-1",
+            "ap-southeast-1",
+            "us-west-2"
+        ]
+
+        events = [
+            {
+                "event_name": "DescribeInstances",
+                "status": "SUCCESS",
+                "source_ip": "192.0.2.50",
+                "region": region
+            }
+            for region in regions
+        ]
+
+        alerts = analyze_events(events)
+
+        geo_alerts = [
+            alert for alert in alerts
+            if alert["rule_id"] == "GEO-001"
+        ]
+
+        self.assertEqual(len(geo_alerts), 1)
+        self.assertEqual(
+            geo_alerts[0]["alert_type"],
+            "Unusual Geographic Activity"
+        )
+        self.assertEqual(geo_alerts[0]["severity"], "MEDIUM")
+        self.assertEqual(geo_alerts[0]["attempts"], 5)
+
+    def test_no_geographic_alert_below_threshold(self):
+
+        regions = [
+            "ap-south-1",
+            "us-east-1",
+            "eu-west-1",
+            "us-west-2"
+        ]
+
+        events = [
+            {
+                "event_name": "DescribeInstances",
+                "status": "SUCCESS",
+                "source_ip": "192.0.2.50",
+                "region": region
+            }
+            for region in regions
+        ]
+
+        alerts = analyze_events(events)
+
+        geo_alerts = [
+            alert for alert in alerts
+            if alert["rule_id"] == "GEO-001"
+        ]
+
+        self.assertEqual(len(geo_alerts), 0)
+
     def test_severity_calculation(self):
 
         self.assertEqual(get_severity(80), "HIGH")

@@ -1,5 +1,5 @@
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 
 SENSITIVE_EVENTS = {
@@ -21,7 +21,11 @@ def get_severity(risk_score):
     return "LOW"
 
 
-def analyze_events(events, failed_login_threshold=3):
+def analyze_events(
+    events,
+    failed_login_threshold=3,
+    geographic_region_threshold=5
+):
     """
     Analyze processed CloudTrail events and
     generate security alerts.
@@ -79,6 +83,43 @@ def analyze_events(events, failed_login_threshold=3):
                 )
             })
 
+    # Rule 3: Detect activity across many geographic regions.
+    ip_regions = defaultdict(set)
+
+    for event in events:
+
+        source_ip = event.get("source_ip")
+        region = event.get("region")
+
+        if (
+            source_ip
+            and source_ip != "Unknown"
+            and region
+            and region != "Unknown"
+        ):
+            ip_regions[source_ip].add(region)
+
+    for source_ip, regions in ip_regions.items():
+
+        unique_region_count = len(regions)
+
+        if unique_region_count >= geographic_region_threshold:
+
+            risk_score = 60
+
+            alerts.append({
+                "rule_id": "GEO-001",
+                "alert_type": "Unusual Geographic Activity",
+                "source_ip": source_ip,
+                "attempts": unique_region_count,
+                "risk_score": risk_score,
+                "severity": get_severity(risk_score),
+                "description": (
+                    f"Activity detected from {unique_region_count} "
+                    f"unique AWS regions for IP {source_ip}"
+                )
+            })
+
     return alerts
 
 
@@ -100,6 +141,7 @@ if __name__ == "__main__":
 
     for alert in alerts:
         print(f"\nAlert: {alert['alert_type']}")
+        print(f"Rule ID: {alert['rule_id']}")
         print(f"Severity: {alert['severity']}")
         print(f"Risk Score: {alert['risk_score']}")
         print(f"Description: {alert['description']}")
