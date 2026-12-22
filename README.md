@@ -58,6 +58,32 @@ The model analyzes these features:
 
 The current model uses synthetically generated training and evaluation data for development and testing. Its evaluation results should not be interpreted as real-world detection accuracy.
 
+## Model Evaluation
+
+The Isolation Forest model is evaluated using a synthetically generated test dataset containing 2,000 samples:
+
+- 1,000 normal activity samples
+- 1,000 anomalous activity samples
+
+### Evaluation Metrics
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 98.40% |
+| Precision | 96.90% |
+| Recall | 100% |
+| F1 Score | 98.43% |
+| False Positive Rate | 3.20% |
+
+These results represent a synthetic evaluation only. The normal test samples are generated using the same data-generation approach as the training data, while anomalous samples are deliberately generated with elevated activity values. Therefore, these metrics should not be interpreted as real-world detection performance.
+
+### Evaluation Reports
+
+The project generates two CSV reports:
+
+- `reports/evaluation_predictions.csv` — actual labels, predicted labels, and anomaly scores for each test sample.
+- `reports/evaluation_metrics.csv` — performance metrics and confusion matrix counts.
+
 ## API Endpoints
 
 | Method | Endpoint | Description |
