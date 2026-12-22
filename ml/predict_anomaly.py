@@ -30,8 +30,19 @@ def predict_anomaly(features):
     }
 
 
+   
 if __name__ == "__main__":
-    sample_activity = {
+
+    normal_activity = {
+        "total_events": 5,
+        "failed_logins": 0,
+        "sensitive_operations": 0,
+        "unique_users": 1,
+        "unique_event_types": 3,
+        "unique_regions": 1
+    }
+
+    suspicious_activity = {
         "total_events": 50,
         "failed_logins": 15,
         "sensitive_operations": 8,
@@ -40,9 +51,14 @@ if __name__ == "__main__":
         "unique_regions": 5
     }
 
-    result = predict_anomaly(sample_activity)
+    print("\nNORMAL CLOUD ACTIVITY")
+    print("---------------------")
+    normal_result = predict_anomaly(normal_activity)
+    print("Prediction:", normal_result["prediction"])
+    print("Anomaly Score:", normal_result["anomaly_score"])
 
-    print("Cloud Security Analysis")
-    print("-----------------------")
-    print("Prediction:", result["prediction"])
-    print("Anomaly Score:", result["anomaly_score"])
+    print("\nSUSPICIOUS CLOUD ACTIVITY")
+    print("------------------------")
+    suspicious_result = predict_anomaly(suspicious_activity)
+    print("Prediction:", suspicious_result["prediction"])
+    print("Anomaly Score:", suspicious_result["anomaly_score"])
