@@ -1,4 +1,5 @@
 from fastapi import Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
 from pathlib import Path
 from sqlalchemy.orm import Session
@@ -13,6 +14,13 @@ app = FastAPI(
     title="AI Cloud Security Threat Detection API",
     description="API for detecting suspicious cloud activity",
     version="1.0.0"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
