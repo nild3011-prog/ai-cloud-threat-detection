@@ -1,5 +1,13 @@
 import { useEffect, useState, useCallback } from 'react'
 import './App.css'
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend
+} from 'recharts'
 
 const API_URL = 'http://127.0.0.1:8000'
 
@@ -12,6 +20,7 @@ function App() {
   const [severityFilter, setSeverityFilter] = useState('ALL')
   const [methodFilter, setMethodFilter] = useState('ALL')
   const [lastUpdated, setLastUpdated] = useState(null)
+  const [selectedAlert, setSelectedAlert] = useState(null)
 
   const fetchAlerts = useCallback(async () => {
     try {
@@ -69,9 +78,45 @@ function App() {
 
   return matchesIP && matchesSeverity && matchesMethod
 })
+
+  const severityData = [
+    {
+      name: 'High',
+      value: alerts.filter(a => a.severity === 'HIGH').length
+    },
+    {
+      name: 'Medium',
+      value: alerts.filter(a => a.severity === 'MEDIUM').length
+    },
+    {
+      name: 'Low',
+      value: alerts.filter(a => a.severity === 'LOW').length
+    },
+    {
+      name: 'Review Required',
+      value: alerts.filter(a => a.severity === 'REVIEW_REQUIRED').length
+    }
+  ].filter(item => item.value > 0)
+
+  const detectionData = [
+  {
+    name: 'Rule Based',
+    value: alerts.filter(
+      a => a.detection_method === 'RULE_BASED'
+    ).length
+  },
+  {
+    name: 'Machine Learning',
+    value: alerts.filter(
+      a => a.detection_method === 'MACHINE_LEARNING'
+    ).length
+  }
+].filter(item => item.value > 0)
   
 
   return (
+    <>
+ 
     <div className="dashboard">
       <aside className="sidebar">
         <h2>☁ CloudGuard</h2>
@@ -142,6 +187,73 @@ function App() {
           </div>
         </section>
 
+        <div className="analytics-section">
+          <h2>Security Analytics</h2>
+
+          <div className="chart-card">
+            <h3>Alerts by Severity</h3>
+
+            {severityData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <PieChart>
+                  <Pie
+                    data={severityData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    label
+                  >
+                    {severityData.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={['#ef4444', '#f59e0b', '#22c55e', '#8b5cf6'][index]}
+                      />
+                    ))}
+                  </Pie>
+
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p>No alert data available.</p>
+            )}
+          </div>
+          <div className="chart-card">
+            <h3>Alerts by Detection Method</h3>
+
+            {detectionData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <PieChart>
+                  <Pie
+                    data={detectionData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    label
+                  >
+                    {detectionData.map((entry, index) => (
+                      <Cell
+                        key={`method-${index}`}
+                        fill={['#3b82f6', '#8b5cf6'][index]}
+                      />
+                    ))}
+                  </Pie>
+
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p>No detection data available.</p>
+            )}
+          </div>
+        </div>
+
         <section className="panel">
           <div className="panel-header">
             <h2>Recent Security Alerts</h2>
@@ -205,7 +317,11 @@ function App() {
 
                 <tbody>
                   {filteredAlerts.map((alert) => (
-                    <tr key={alert.id}>
+                    <tr
+                      key={alert.id}
+                      onClick={() => setSelectedAlert(alert)}
+                      className="alert-row"
+                    >
                       <td>{alert.id}</td>
                       <td>{alert.alert_type}</td>
                       <td>{alert.source_ip}</td>
@@ -222,6 +338,34 @@ function App() {
                   ))}
                 </tbody>
               </table>
+
+              {selectedAlert && (
+                <div className="alert-modal-overlay">
+                  <div className="alert-modal">
+                    <div className="modal-header">
+                      <h2>Alert Details</h2>
+                      <button onClick={() => setSelectedAlert(null)}>
+                        ✕
+                      </button>
+                    </div>
+
+                    <div className="modal-details">
+                      <p><strong>Alert ID:</strong> {selectedAlert.id}</p>
+                      <p><strong>Alert Type:</strong> {selectedAlert.alert_type}</p>
+                      <p><strong>Source IP:</strong> {selectedAlert.source_ip}</p>
+                      <p><strong>Detection Method:</strong> {selectedAlert.detection_method}</p>
+                      <p><strong>Severity:</strong> {selectedAlert.severity}</p>
+                      <p><strong>Risk Score:</strong> {selectedAlert.risk_score ?? 'N/A'}</p>
+                      <p><strong>Anomaly Score:</strong> {selectedAlert.anomaly_score ?? 'N/A'}</p>
+                      <p><strong>Description:</strong> {selectedAlert.description}</p>
+                      <p>
+                        <strong>Created At:</strong>{' '}
+                        {new Date(selectedAlert.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -231,7 +375,9 @@ function App() {
         </footer>
       </main>
     </div>
+      </>
   )
+  
 }
 
 export default App
