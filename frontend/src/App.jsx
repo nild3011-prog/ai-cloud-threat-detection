@@ -26,6 +26,8 @@ function App() {
   const [methodFilter, setMethodFilter] = useState('ALL')
   const [lastUpdated, setLastUpdated] = useState(null)
   const [selectedAlert, setSelectedAlert] = useState(null)
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
 
   const fetchAlerts = useCallback(async () => {
     try {
@@ -56,70 +58,70 @@ function App() {
     return () => clearInterval(interval)
   }, [fetchAlerts])
 
-  const highAlerts = alerts.filter(
+  const filteredAlerts = alerts.filter((alert) => {
+  const alertDate = new Date(alert.created_at)
+  const year = alertDate.getFullYear()
+  const month = String(alertDate.getMonth() + 1).padStart(2, '0')
+  const day = String(alertDate.getDate()).padStart(2, '0')
+  const date = `${year}-${month}-${day}`
+
+  const afterStart = !fromDate || date >= fromDate
+  const beforeEnd = !toDate || date <= toDate
+
+  return afterStart && beforeEnd
+})
+
+  const highAlerts = filteredAlerts.filter(
     alert => alert.severity === 'HIGH'
   ).length
 
-  const mediumAlerts = alerts.filter(
+  const mediumAlerts = filteredAlerts.filter(
     alert => alert.severity === 'MEDIUM'
   ).length
 
-  const lowAlerts = alerts.filter(
+  const lowAlerts = filteredAlerts.filter(
     alert => alert.severity === 'LOW'
   ).length
 
-  const filteredAlerts = alerts.filter(alert => {
-  const matchesIP = alert.source_ip
-    .toLowerCase()
-    .includes(searchIP.toLowerCase())
 
-  const matchesSeverity =
-    severityFilter === 'ALL' ||
-    alert.severity === severityFilter
 
-  const matchesMethod =
-    methodFilter === 'ALL' ||
-    alert.detection_method === methodFilter
-
-  return matchesIP && matchesSeverity && matchesMethod
-})
 
   const severityData = [
     {
       name: 'High',
-      value: alerts.filter(a => a.severity === 'HIGH').length
+      value: filteredAlerts.filter(a => a.severity === 'HIGH').length
     },
     {
       name: 'Medium',
-      value: alerts.filter(a => a.severity === 'MEDIUM').length
+      value: filteredAlerts.filter(a => a.severity === 'MEDIUM').length
     },
     {
       name: 'Low',
-      value: alerts.filter(a => a.severity === 'LOW').length
+      value: filteredAlerts.filter(a => a.severity === 'LOW').length
     },
     {
       name: 'Review Required',
-      value: alerts.filter(a => a.severity === 'REVIEW_REQUIRED').length
+      value: filteredAlerts.filter(a => a.severity === 'REVIEW_REQUIRED').length
     }
   ].filter(item => item.value > 0)
 
   const detectionData = [
   {
     name: 'Rule Based',
-    value: alerts.filter(
+    value: filteredAlerts.filter(
       a => a.detection_method === 'RULE_BASED'
     ).length
   },
   {
     name: 'Machine Learning',
-    value: alerts.filter(
+    value: filteredAlerts.filter(
       a => a.detection_method === 'MACHINE_LEARNING'
     ).length
   }
 ].filter(item => item.value > 0)
 
   const timelineData = Object.values(
-    alerts.reduce((groups, alert) => {
+    filteredAlerts.reduce((groups, alert) => {
       const date = new Date(alert.created_at).toLocaleDateString('en-IN')
 
       if (!groups[date]) {
@@ -153,6 +155,34 @@ function App() {
       </aside>
 
       <main className="main-content">
+        <div className="date-filter">
+          <div>
+            <label>From Date</label>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label>To Date</label>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+            />
+          </div>
+
+          <button
+            onClick={() => {
+              setFromDate('')
+              setToDate('')
+            }}
+          >
+            Clear Dates
+          </button>
+        </div>
        <header className="topbar">
           <div>
             <h1>Security Dashboard</h1>
