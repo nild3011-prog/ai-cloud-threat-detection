@@ -6,7 +6,12 @@ import {
   Cell,
   Tooltip,
   ResponsiveContainer,
-  Legend
+  Legend,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid
 } from 'recharts'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -112,6 +117,20 @@ function App() {
     ).length
   }
 ].filter(item => item.value > 0)
+
+  const timelineData = Object.values(
+    alerts.reduce((groups, alert) => {
+      const date = new Date(alert.created_at).toLocaleDateString('en-IN')
+
+      if (!groups[date]) {
+        groups[date] = { date, total: 0 }
+      }
+
+      groups[date].total += 1
+
+      return groups
+    }, {})
+  )
   
 
   return (
@@ -251,6 +270,26 @@ function App() {
             ) : (
               <p>No detection data available.</p>
             )}
+          </div>
+          <div className="chart-card">
+            <h3>Alert Activity Timeline</h3>
+
+            <ResponsiveContainer width="100%" height={280}>
+              <LineChart data={timelineData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="date" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Line
+                  type="monotone"
+                  dataKey="total"
+                  name="Total Alerts"
+                  stroke="#3b82f6"
+                  strokeWidth={3}
+                  activeDot={{ r: 7 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
