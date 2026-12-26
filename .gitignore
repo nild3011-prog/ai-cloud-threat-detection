@@ -22,4 +22,5 @@ __pycache__/
 .vscode/
 
 # Trained ML models
-ml/saved_models/
+ml/saved_models/*
+!ml/saved_models/isolation_forest.pkl
