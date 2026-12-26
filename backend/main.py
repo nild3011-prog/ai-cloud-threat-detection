@@ -7,7 +7,7 @@ import tempfile
 import json
 
 from backend.threat_detection import run_threat_detection
-from backend.database import SessionLocal
+from backend.database import Base, engine, SessionLocal
 from backend.models import SecurityAlert
 
 app = FastAPI(
@@ -15,6 +15,11 @@ app = FastAPI(
     description="API for detecting suspicious cloud activity",
     version="1.0.0"
 )
+
+@app.on_event("startup")
+def create_database_tables():
+    Base.metadata.create_all(bind=engine)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
