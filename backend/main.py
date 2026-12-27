@@ -3,31 +3,47 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
 from pathlib import Path
 from sqlalchemy.orm import Session
+from contextlib import asynccontextmanager
 import tempfile
 import json
+import os
+import logging
 
 from backend.threat_detection import run_threat_detection
 from backend.database import Base, engine, SessionLocal
 from backend.models import SecurityAlert
 
+logger = logging.getLogger(__name__)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
 app = FastAPI(
     title="AI Cloud Security Threat Detection API",
     description="API for detecting suspicious cloud activity",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
-@app.on_event("startup")
-def create_database_tables():
-    Base.metadata.create_all(bind=engine)
+allowed_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:5173"
+).split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        origin.strip()
+        for origin in allowed_origins
+        if origin.strip()
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 @app.get("/")
 def home():
@@ -106,7 +122,7 @@ def analyze_logs(log_data: dict):
         }
 
     except Exception as error:
-        print("ACTUAL ERROR:", repr(error))
+        logger.exception("Log analysis or database storage failed")
         db.rollback()
         raise HTTPException(
         status_code=500,
