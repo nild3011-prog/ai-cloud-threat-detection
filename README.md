@@ -2,6 +2,15 @@
 
 An intelligent cloud security monitoring platform that analyzes AWS CloudTrail logs using rule-based detection and Machine Learning to identify potentially suspicious activities.
 
+## 🚀 Live Demo
+
+- **Frontend Dashboard:** https://ai-cloud-threat-detection.vercel.app/
+- **Backend API:** https://ai-cloud-threat-detection.onrender.com/
+- **API Documentation:** https://ai-cloud-threat-detection.onrender.com/docs
+- **Health Check:** https://ai-cloud-threat-detection.onrender.com/health
+
+> Note: The backend runs on Render's free instance and may take some time to wake up after inactivity.
+
 ## Project Overview
 
 This project aims to detect unusual activities in cloud environments by analyzing AWS CloudTrail events.
