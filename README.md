@@ -2,7 +2,7 @@
 
 An intelligent cloud security monitoring platform that analyzes AWS CloudTrail logs using rule-based detection and Machine Learning to identify potentially suspicious activities.
 
-## 🚀 Live Demo
+## Live Demo
 
 - **Frontend Dashboard:** https://ai-cloud-threat-detection.vercel.app/
 - **Backend API:** https://ai-cloud-threat-detection.onrender.com/
@@ -210,3 +210,14 @@ This is an educational and portfolio development project. The current ML model u
 **Nilesh Deshmukh**
 
 GitHub: https://github.com/nild3011-prog
+
+## Dashboard Preview
+
+### 1. CloudGuard Main Dashboard
+![CloudGuard Dashboard](docs/cloudguard-dashboard.png)
+
+### 2. Security Analytics
+![CloudGuard Analytics](docs/cloudguard-dashboard-1.png)
+
+### 3. Security Alerts
+![CloudGuard Security Alerts](docs/cloudguard-dashboard-2.png)
